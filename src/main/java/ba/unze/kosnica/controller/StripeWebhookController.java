@@ -34,7 +34,6 @@ public class StripeWebhookController {
         this.subscriptionRepository = subscriptionRepository;
     }
 
-    @SuppressWarnings("RequestHeader")
     @PostMapping("/webhook")
     public ResponseEntity<String> handleWebhook(@RequestBody String payload,
                                                 @RequestHeader(value = "Stripe-Signature", required = false) String sigHeader) {
@@ -68,8 +67,7 @@ public class StripeWebhookController {
     }
 
     private void handleSubscriptionChange(com.stripe.model.Subscription stripeSub) {
-        String customerId = stripeSub.getCustomer();
-        User user = userRepository.findByStripeCustomerId(customerId).orElse(null);
+        User user = userRepository.findByStripeCustomerId(stripeSub.getCustomer()).orElse(null);
 
         if (user == null) {
             return;
@@ -82,19 +80,22 @@ public class StripeWebhookController {
         subscription.setStripeSubscriptionId(stripeSub.getId());
         subscription.setStatus(stripeSub.getStatus());
 
-        if (stripeSub.getTrialEnd() != null) {
-            subscription.setTrialEnd(LocalDateTime.ofInstant(Instant.ofEpochSecond(stripeSub.getTrialEnd()), ZoneId.systemDefault()));
-        }
-
-
-        Long currentPeriodEnd = stripeSub.getItems() != null && !stripeSub.getItems().getData().isEmpty()
-                ? stripeSub.getItems().getData().get(0).getSubscription() != null ? stripeSub.getTrialEnd() : null
-                : null;
-
-        if (currentPeriodEnd != null) {
-            subscription.setCurrentPeriodEnd(LocalDateTime.ofInstant(Instant.ofEpochSecond(currentPeriodEnd), ZoneId.systemDefault()));
-        }
-
+        subscription.setTrialEnd(toDateTime(stripeSub.getTrialEnd()));
+        subscription.setCurrentPeriodEnd(toDateTime(periodEndOf(stripeSub)));
         subscriptionRepository.save(subscription);
+
+    }
+    private Long periodEndOf(com.stripe.model.Subscription stripeSub) {
+        if (stripeSub.getItems() == null || stripeSub.getItems().getData().isEmpty()) {
+            return null;
+        }
+        return stripeSub.getItems().getData().get(0).getCurrentPeriodEnd();
+    }
+
+    private LocalDateTime toDateTime(Long unixSeconds) {
+        if (unixSeconds == null) {
+            return null;
+        }
+        return LocalDateTime.ofInstant(Instant.ofEpochSecond(unixSeconds), ZoneId.systemDefault());
     }
 }
