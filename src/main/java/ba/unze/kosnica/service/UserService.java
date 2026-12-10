@@ -47,4 +47,12 @@ public class UserService {
         return userRepository.findByEmail(email)
                 .orElseThrow(() -> new IllegalStateException("Korisnik nije pronađen"));
     }
+    public User ensureStripeCustomer(User user) {
+        if (user.getStripeCustomerId() != null && !user.getStripeCustomerId().isBlank()) {
+            return user;
+        }
+        String customerId = stripeService.createCustomer(user.getEmail(), user.getFullName());
+        user.setStripeCustomerId(customerId);
+        return userRepository.save(user);
+    }
 }

@@ -47,8 +47,12 @@ public class BillingController {
     @PostMapping("/start-trial")
     public RedirectView startTrial(Principal principal) {
         User user = userService.getByEmail(principal.getName());
-
-        String checkoutUrl = stripeService.createCheckoutSession(user.getStripeCustomerId(), baseUrl);
-        return new RedirectView(checkoutUrl);
+        try {
+            user = userService.ensureStripeCustomer(user);
+            String checkoutUrl = stripeService.createCheckoutSession(user.getStripeCustomerId(), baseUrl);
+            return new RedirectView(checkoutUrl);
+        } catch (IllegalStateException e) {
+            return new RedirectView("/billing?stripeError=true");
+        }
     }
 }
