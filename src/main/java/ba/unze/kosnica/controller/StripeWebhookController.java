@@ -1,10 +1,9 @@
 package ba.unze.kosnica.controller;
 
 import ba.unze.kosnica.config.StripeConfig;
-import ba.unze.kosnica.model.Subscription;
 import ba.unze.kosnica.model.User;
-import ba.unze.kosnica.repository.SubscriptionRepository;
 import ba.unze.kosnica.repository.UserRepository;
+import ba.unze.kosnica.service.BillingService;
 import com.stripe.exception.SignatureVerificationException;
 import com.stripe.model.Event;
 import com.stripe.model.EventDataObjectDeserializer;
@@ -14,24 +13,20 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
-
 @RestController
 @RequestMapping("/stripe")
 public class StripeWebhookController {
 
     private final StripeConfig stripeConfig;
     private final UserRepository userRepository;
-    private final SubscriptionRepository subscriptionRepository;
+    private final BillingService billingService;
 
     public StripeWebhookController(StripeConfig stripeConfig,
                                    UserRepository userRepository,
-                                   SubscriptionRepository subscriptionRepository) {
+                                   BillingService billingService) {
         this.stripeConfig = stripeConfig;
         this.userRepository = userRepository;
-        this.subscriptionRepository = subscriptionRepository;
+        this.billingService = billingService;
     }
 
     @PostMapping("/webhook")
@@ -68,34 +63,9 @@ public class StripeWebhookController {
 
     private void handleSubscriptionChange(com.stripe.model.Subscription stripeSub) {
         User user = userRepository.findByStripeCustomerId(stripeSub.getCustomer()).orElse(null);
-
         if (user == null) {
             return;
         }
-
-        Subscription subscription = subscriptionRepository.findByUser(user)
-                .orElse(new Subscription());
-
-        subscription.setUser(user);
-        subscription.setStripeSubscriptionId(stripeSub.getId());
-        subscription.setStatus(stripeSub.getStatus());
-
-        subscription.setTrialEnd(toDateTime(stripeSub.getTrialEnd()));
-        subscription.setCurrentPeriodEnd(toDateTime(periodEndOf(stripeSub)));
-        subscriptionRepository.save(subscription);
-
-    }
-    private Long periodEndOf(com.stripe.model.Subscription stripeSub) {
-        if (stripeSub.getItems() == null || stripeSub.getItems().getData().isEmpty()) {
-            return null;
-        }
-        return stripeSub.getItems().getData().get(0).getCurrentPeriodEnd();
-    }
-
-    private LocalDateTime toDateTime(Long unixSeconds) {
-        if (unixSeconds == null) {
-            return null;
-        }
-        return LocalDateTime.ofInstant(Instant.ofEpochSecond(unixSeconds), ZoneId.systemDefault());
+        billingService.saveFromStripe(user, stripeSub);
     }
 }

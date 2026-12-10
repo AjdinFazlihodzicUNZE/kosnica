@@ -2,24 +2,33 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments :: head('Prijava')}"></head>
 <body>
+<div th:replace="~{fragments :: bg-video}"></div>
 <nav th:replace="~{fragments :: navbar}"></nav>
 <main class="container">
-    <div class="card" style="max-width: 480px; margin: 0 auto;">
-        <h1>Prijava 🔑</h1>
+    <div class="card auth-card">
+        <div class="page-header">
+            <h1>Prijava</h1>
+            <p class="subtitle">Pristupite svom korisničkom računu i fajlovima.</p>
+        </div>
 
         <div class="error" th:if="${param.error}">Pogrešan email ili lozinka.</div>
-        <div class="success" th:if="${param.registered}">Registracija uspješna, prijavi se!</div>
+        <div class="success" th:if="${param.registered}">Registracija uspješna, prijavite se!</div>
 
         <form th:action="@{/login}" method="post">
             <label for="email">Email adresa</label>
-            <input type="text" id="email" name="email" required placeholder="pcelar@example.com">
+            <input type="text" id="email" name="email" required placeholder="ime@primjer.ba">
 
             <label for="password">Lozinka</label>
             <input type="password" id="password" name="password" required>
 
-            <button type="submit" style="width: 100%;">Prijavi se</button>
+            <button type="submit" class="btn-accent btn-full">Prijavi se</button>
         </form>
+
+        <div class="auth-footer">
+            Nemate račun? <a th:href="@{/register}">Postani pčelar (Registracija)</a>
+        </div>
     </div>
 </main>
+<footer th:replace="~{fragments :: footer}"></footer>
 </body>
 </html>

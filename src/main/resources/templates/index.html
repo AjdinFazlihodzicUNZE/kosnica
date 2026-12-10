@@ -2,19 +2,129 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments :: head('Početna')}"></head>
 <body>
+<div th:replace="~{fragments :: bg-video}"></div>
 <nav th:replace="~{fragments :: navbar}"></nav>
 <main class="container">
     <div class="card card-hero">
-        <h1>Dobro došli u Košnicu </h1>
-        <p>Čuvaj svoj med na sigurnom. Registruj se i započni 14 dana besplatnog probnog leta sa neograničenim prostorom za tvoje fajlove.</p>
-        <div th:unless="${loggedIn}">
-            <a th:href="@{/register}" class="btn">Postani pčelar</a>
-            <a th:href="@{/login}" class="btn btn-secondary">Prijava</a>
+        <div class="hero-split">
+            <div>
+                <div class="hero-title-wrap">
+                    <div id="bee-lottie" class="bee-lottie"></div>
+                    <h1>Dobro došli u Košnicu</h1>
+                </div>
+                <p class="subtitle">
+                    Vaše sigurno mjesto za čuvanje fajlova. Započnite 14 dana besplatnog probnog leta (probni period),
+                    a nakon toga plaćate samo onoliko koliko zaista prenesete.
+                </p>
+                <div class="btn-group" th:unless="${loggedIn}">
+                    <a th:href="@{/register}" class="btn btn-accent">Postani pčelar (Registracija)</a>
+                    <a th:href="@{/login}" class="btn btn-secondary">Prijava</a>
+                </div>
+                <div class="btn-group" th:if="${loggedIn}">
+                    <a th:href="@{/files}" class="btn btn-accent">Moje ćelije (Fajlovi)</a>
+                    <a th:href="@{/dashboard}" class="btn btn-secondary">Kontrolni centar</a>
+                </div>
+            </div>
+
+            <div class="hero-facts">
+                <h4>Osnovni uslovi servisa</h4>
+                <div class="fact-row">
+                    <span>Probni let (probni period)</span>
+                    <strong>14 dana besplatno</strong>
+                </div>
+                <div class="fact-row">
+                    <span>Cijena po potrošnji</span>
+                    <strong>0,02 EUR / MB</strong>
+                </div>
+                <div class="fact-row">
+                    <span>Maksimalna veličina fajla</span>
+                    <strong>10 MB po uploadu</strong>
+                </div>
+                <div class="fact-row">
+                    <span>Naplata i sigurnost</span>
+                    <strong>Stripe Billing</strong>
+                </div>
+            </div>
         </div>
-        <div th:if="${loggedIn}">
-            <a th:href="@{/files}" class="btn">Moje ćelije 🍯</a>
+    </div>
+
+    <div class="grid-3">
+        <div class="card card-hover">
+            <div>
+                <div class="card-title-row">
+                    <span class="icon-badge">
+                        <img th:src="@{/icons/clock.svg}" alt="" class="icon">
+                    </span>
+                    <h3>Probni let</h3>
+                </div>
+                <p class="meta-hint">14 dana besplatnog probnog perioda</p>
+                <p>Testirajte sve mogućnosti aplikacije bez naplate u prvih 14 dana od aktivacije pretplate.</p>
+            </div>
+        </div>
+
+        <div class="card card-hover">
+            <div>
+                <div class="card-title-row">
+                    <span class="icon-badge">
+                        <img th:src="@{/icons/file-text.svg}" alt="" class="icon">
+                    </span>
+                    <h3>Moje ćelije</h3>
+                </div>
+                <p class="meta-hint">Sigurno čuvanje i preuzimanje fajlova</p>
+                <p>Spremajte fajlove do 10 MB po uploadu. Svaki korisnik ima pristup isključivo svojim fajlovima.</p>
+            </div>
+        </div>
+
+        <div class="card card-hover">
+            <div>
+                <div class="card-title-row">
+                    <span class="icon-badge">
+                        <img th:src="@{/icons/bar-chart-2.svg}" alt="" class="icon">
+                    </span>
+                    <h3>Mjerenje meda</h3>
+                </div>
+                <p class="meta-hint">Naplata po potrošnji (0,02 EUR / MB)</p>
+                <p>Svaki upload se automatski bilježi i šalje na Stripe Billing, uz pregledan uvid u trenutnu potrošnju.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title-row">
+            <span class="icon-badge">
+                <img th:src="@{/icons/hexagon.svg}" alt="" class="icon">
+            </span>
+            <h3>Kako funkcioniše Košnica</h3>
+        </div>
+        <p class="meta-hint">Jednostavan tok u tri koraka — od registracije do naplate po potrošnji</p>
+        <div class="grid-3" style="margin-top: 16px; margin-bottom: 0;">
+            <div>
+                <strong>1. Postani pčelar</strong>
+                <p class="meta-hint">Kreirajte račun i automatski se povežite sa Stripe sistemom.</p>
+            </div>
+            <div>
+                <strong>2. Započni probni let</strong>
+                <p class="meta-hint">Aktivirajte 14 dana besplatnog probnog perioda putem Stripe Checkouta.</p>
+            </div>
+            <div>
+                <strong>3. Donesi med i prati potrošnju</strong>
+                <p class="meta-hint">Uploadujte fajlove i pratite zabilježene megabajte u realnom vremenu.</p>
+            </div>
         </div>
     </div>
 </main>
+<footer th:replace="~{fragments :: footer}"></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+<script th:inline="javascript">
+    if (window.lottie) {
+        lottie.loadAnimation({
+            container: document.getElementById('bee-lottie'),
+            renderer: 'svg',
+            loop: true,
+            autoplay: true,
+            path: /*[[@{/icons/bee-animation.json}]]*/ '/icons/bee-animation.json'
+        });
+    }
+</script>
 </body>
 </html>

@@ -2,13 +2,20 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments :: head('Fajl je prevelik')}"></head>
 <body>
+<div th:replace="~{fragments :: bg-video}"></div>
 <nav th:replace="~{fragments :: navbar}"></nav>
 <main class="container">
-    <div class="card error" style="margin-top: 40px;">
-        <h1>Fajl je prevelik 🐝</h1>
-        <p>Fajl koji pokušavaš poslati prelazi dozvoljenu granicu. Najviše možeš donijeti 10 MB odjednom.</p>
-        <a th:href="@{/files}" class="btn btn-secondary">Nazad na Moje ćelije</a>
+    <div class="card">
+        <div class="page-header">
+            <h1>Fajl je prevelik</h1>
+            <p class="subtitle">Ograničenje veličine pojedinačnog uploada je prekoračeno.</p>
+        </div>
+        <div class="error">
+            Fajl koji pokušavate poslati prelazi dozvoljenu granicu. Najviše možete donijeti 10 MB odjednom.
+        </div>
+        <a th:href="@{/files}" class="btn btn-secondary">Nazad na Moje ćelije (Fajlovi)</a>
     </div>
 </main>
+<footer th:replace="~{fragments :: footer}"></footer>
 </body>
 </html>
