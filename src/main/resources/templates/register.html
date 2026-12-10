@@ -2,10 +2,14 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments :: head('Registracija')}"></head>
 <body>
+<div th:replace="~{fragments :: bg-video}"></div>
 <nav th:replace="~{fragments :: navbar}"></nav>
 <main class="container">
-    <div class="card" style="max-width: 480px; margin: 0 auto;">
-        <h1>Postani pčelar 🐝</h1>
+    <div class="card auth-card">
+        <div class="page-header">
+            <h1>Postani pčelar</h1>
+            <p class="subtitle">Kreirajte novi korisnički račun za pristup Košnici.</p>
+        </div>
 
         <div class="error" th:if="${error}" th:text="${error}"></div>
 
@@ -15,16 +19,21 @@
             <div class="error-text" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
 
             <label for="email">Email adresa</label>
-            <input type="text" id="email" th:field="*{email}" placeholder="pcelar@example.com">
+            <input type="text" id="email" th:field="*{email}" placeholder="ime@primjer.ba">
             <div class="error-text" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
 
             <label for="password">Lozinka</label>
             <input type="password" id="password" th:field="*{password}">
             <div class="error-text" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
 
-            <button type="submit" style="width: 100%;">Registruj se</button>
+            <button type="submit" class="btn-accent btn-full">Registruj se</button>
         </form>
+
+        <div class="auth-footer">
+            Već imate račun? <a th:href="@{/login}">Prijavite se</a>
+        </div>
     </div>
 </main>
+<footer th:replace="~{fragments :: footer}"></footer>
 </body>
 </html>

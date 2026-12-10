@@ -55,4 +55,22 @@ public class UserService {
         user.setStripeCustomerId(customerId);
         return userRepository.save(user);
     }
+    public void updateFullName(User user, String fullName) {
+        if (fullName == null || fullName.trim().isEmpty()) {
+            throw new IllegalArgumentException("Ime i prezime ne smije biti prazno.");
+        }
+        user.setFullName(fullName.trim());
+        userRepository.save(user);
+    }
+
+    public void changePassword(User user, String currentPassword, String newPassword) {
+        if (currentPassword == null || !passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
+            throw new IllegalArgumentException("Trenutna lozinka nije ispravna.");
+        }
+        if (newPassword == null || newPassword.length() < 6) {
+            throw new IllegalArgumentException("Nova lozinka mora imati najmanje 6 znakova.");
+        }
+        user.setPasswordHash(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+    }
 }

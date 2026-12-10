@@ -35,7 +35,7 @@ public class StripeService {
             SessionCreateParams params = SessionCreateParams.builder()
                     .setCustomer(customerId)
                     .setMode(SessionCreateParams.Mode.SUBSCRIPTION)
-                    .setSuccessUrl(domain + "/billing?success=true")
+                    .setSuccessUrl(domain + "/billing?success=true&session_id={CHECKOUT_SESSION_ID}")
                     .setCancelUrl(domain + "/billing?canceled=true")
                     .addLineItem(
                             SessionCreateParams.LineItem.builder()
@@ -83,6 +83,19 @@ public class StripeService {
             client.v2().billing().meterEvents().create(params);
         } catch (StripeException e) {
             throw new IllegalStateException("Greška pri slanju meter eventa na Stripe: " + e.getMessage(), e);
+        }
+    }
+
+    public com.stripe.model.Subscription getSubscriptionFromCheckoutSession(String sessionId) {
+        try {
+            Session session = Session.retrieve(sessionId);
+            String subscriptionId = session.getSubscription();
+            if (subscriptionId == null || subscriptionId.isBlank()) {
+                return null;
+            }
+            return com.stripe.model.Subscription.retrieve(subscriptionId);
+        } catch (StripeException e) {
+            throw new IllegalStateException("Stripe greška pri čitanju pretplate: " + e.getMessage(), e);
         }
     }
 

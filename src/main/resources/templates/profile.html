@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Profil')}"></head>
+<body>
+<div th:replace="~{fragments :: bg-video}"></div>
+<nav th:replace="~{fragments :: navbar}"></nav>
+<main class="container">
+    <div class="page-header">
+        <h1>Moj profil</h1>
+        <p class="subtitle">Pregled osnovnih podataka korisničkog računa, izmjena imena i promjena lozinke.</p>
+    </div>
+
+    <div class="success" th:if="${message}" th:text="${message}"></div>
+    <div class="error" th:if="${error}" th:text="${error}"></div>
+
+    <div class="grid-2">
+        <div class="card">
+            <div>
+                <div class="card-title-row">
+                    <span class="icon-badge">
+                        <img th:src="@{/icons/hexagon.svg}" alt="" class="icon">
+                    </span>
+                    <h3>Podaci računa</h3>
+                </div>
+                <p class="meta-hint">Osnovne informacije o vašem Košnica i Stripe profilu</p>
+
+                <div class="hero-facts" style="margin-top: 14px; margin-bottom: 18px;">
+                    <div class="fact-row">
+                        <span>Email adresa</span>
+                        <strong th:text="${user.email}">email@primjer.ba</strong>
+                    </div>
+                    <div class="fact-row">
+                        <span>Član od</span>
+                        <strong th:text="${#temporals.format(user.createdAt, 'dd.MM.yyyy')}">01.01.2026</strong>
+                    </div>
+                    <div class="fact-row">
+                        <span>Stripe Customer ID</span>
+                        <strong th:text="${user.stripeCustomerId != null ? user.stripeCustomerId : 'Nije povezan'}">cus_...</strong>
+                    </div>
+                </div>
+
+                <form th:action="@{/profile/name}" method="post">
+                    <label for="fullName">Ime i prezime</label>
+                    <input type="text" id="fullName" name="fullName" th:value="${user.fullName}" required>
+                    <button type="submit" class="btn-accent">Sačuvaj ime</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div>
+                <div class="card-title-row">
+                    <span class="icon-badge">
+                        <img th:src="@{/icons/credit-card.svg}" alt="" class="icon">
+                    </span>
+                    <h3>Sigurnost i lozinka</h3>
+                </div>
+                <p class="meta-hint">Promjena pristupne lozinke (minimalno 6 znakova)</p>
+
+                <form th:action="@{/profile/password}" method="post" style="margin-top: 14px;">
+                    <label for="currentPassword">Trenutna lozinka</label>
+                    <input type="password" id="currentPassword" name="currentPassword" required>
+
+                    <label for="newPassword">Nova lozinka</label>
+                    <input type="password" id="newPassword" name="newPassword" minlength="6" required>
+
+                    <button type="submit" class="btn">Promijeni lozinku</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments :: footer}"></footer>
+</body>
+</html>

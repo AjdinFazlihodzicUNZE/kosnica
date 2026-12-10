@@ -22,7 +22,7 @@ public class SecurityConfig {
                         .ignoringRequestMatchers("/stripe/webhook")
                 )
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/register", "/login", "/css/**", "/stripe/webhook").permitAll()
+                        .requestMatchers("/", "/register", "/login", "/css/**","/icons/**", "/stripe/webhook").permitAll()
                         .anyRequest().authenticated())
                 .formLogin(form -> form
                         .loginPage("/login")

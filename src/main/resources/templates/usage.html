@@ -2,31 +2,74 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments :: head('Potrošnja')}"></head>
 <body>
+<div th:replace="~{fragments :: bg-video}"></div>
 <nav th:replace="~{fragments :: navbar}"></nav>
 <main class="container">
-    <h1>Potrošnja 🍯</h1>
+    <div class="page-header">
+        <h1>Potrošnja</h1>
+        <p class="subtitle">Pregled donesenog meda (uploadovanih MB) i procjena mjesečnog računa po cijeni 0,02 EUR / MB.</p>
+    </div>
+
     <div class="error" th:if="${param.noCustomer}">
         Tvoj račun još nije povezan sa Stripeom, pa portal nije dostupan.
     </div>
-    <div class="card">
-        <p>Ukupno donesenog meda: <b th:text="${totalMb} + ' MB'">0 MB</b></p>
-        <p>Procijenjeni iznos: <b th:text="${#numbers.formatDecimal(estimatedPrice, 1, 2)} + ' EUR'">0.00 EUR</b>
-            (za vrijeme probnog leta se ne naplaćuje)</p>
+
+    <div class="grid-2">
+        <div class="card">
+            <div class="stat-header">
+                <div class="stat-label">Ukupno donesenog meda</div>
+                <span class="icon-badge">
+                    <img th:src="@{/icons/bar-chart-2.svg}" alt="" class="icon">
+                </span>
+            </div>
+            <div class="stat-value" th:text="${totalMb} + ' MB'">0 MB</div>
+            <p class="meta-hint">Ukupna zabilježena količina uploadovanih fajlova (zaokruženo naviše na MB).</p>
+        </div>
+
+        <div class="card">
+            <div class="stat-header">
+                <div class="stat-label">Procijenjeni iznos</div>
+                <span class="icon-badge">
+                    <img th:src="@{/icons/credit-card.svg}" alt="" class="icon">
+                </span>
+            </div>
+            <div class="stat-value" th:text="${#numbers.formatDecimal(estimatedPrice, 1, 2)} + ' EUR'">0.00 EUR</div>
+            <p class="meta-hint">Informativni izračun (za vrijeme probnog leta se ne naplaćuje).</p>
+        </div>
     </div>
 
-    <table th:if="${!records.isEmpty()}">
-        <tr><th>Datum</th><th>Fajl</th><th>MB</th><th>Poslano Stripeu</th></tr>
-        <tr th:each="r : ${records}">
-            <td th:text="${#temporals.format(r.createdAt, 'dd.MM.yyyy HH:mm')}"></td>
-            <td th:text="${r.fileName}"></td>
-            <td th:text="${r.megabytes}"></td>
-            <td th:text="${r.reportedToStripe} ? 'da' : 'ne'"></td>
-        </tr>
-    </table>
-    <p th:if="${records.isEmpty()}">Još nema potrošnje.</p>
+    <div class="table-wrap" th:if="${!records.isEmpty()}">
+        <table>
+            <thead>
+            <tr>
+                <th>Datum</th>
+                <th>Fajl</th>
+                <th>Veličina (MB)</th>
+                <th>Poslano Stripeu</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${records}">
+                <td th:text="${#temporals.format(r.createdAt, 'dd.MM.yyyy HH:mm')}"></td>
+                <td th:text="${r.fileName}"></td>
+                <td th:text="${r.megabytes}"></td>
+                <td>
+                    <span th:if="${r.reportedToStripe}" class="badge badge-active">Da</span>
+                    <span th:unless="${r.reportedToStripe}" class="badge badge-muted">Ne</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card" th:if="${records.isEmpty()}">
+        <p>Još nema zabilježene potrošnje. Kada donesete prvi med (uploadujete fajl), zapis će se pojaviti ovdje.</p>
+    </div>
+
     <form th:action="@{/usage/portal}" method="post">
-        <button type="submit">Upravljaj pretplatom</button>
+        <button type="submit" class="btn-secondary">Upravljaj pretplatom (Stripe portal)</button>
     </form>
 </main>
+<footer th:replace="~{fragments :: footer}"></footer>
 </body>
 </html>

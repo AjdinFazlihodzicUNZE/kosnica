@@ -11,6 +11,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.view.RedirectView;
 
 import java.security.Principal;
@@ -34,9 +35,23 @@ public class BillingController {
     }
 
     @GetMapping
-    public String billingPage(Principal principal, Model model) {
+    public String billingPage(@RequestParam(value = "session_id", required = false) String sessionId,
+                              Principal principal,
+                              Model model) {
         User user = userService.getByEmail(principal.getName());
         Subscription subscription = billingService.getFor(user);
+
+        if (subscription == null && sessionId != null && !sessionId.isBlank()) {
+            try {
+                com.stripe.model.Subscription stripeSub = stripeService.getSubscriptionFromCheckoutSession(sessionId);
+                if (stripeSub != null && !user.getStripeCustomerId().isBlank()
+                        && user.getStripeCustomerId().equals(stripeSub.getCustomer())) {
+                    subscription = billingService.saveFromStripe(user, stripeSub);
+                }
+            } catch (IllegalStateException ignored) {
+            }
+        }
+
         model.addAttribute("user", user);
         model.addAttribute("subscription", subscription);
         model.addAttribute("hasAccess", billingService.hasActiveAccess(user));

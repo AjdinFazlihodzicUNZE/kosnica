@@ -7,23 +7,50 @@
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
+
+<div th:fragment="bg-video" aria-hidden="true">
+    <div class="bg-media">
+        <video class="bg-video" autoplay muted loop playsinline>
+            <source th:src="@{/icons/minimax-h3_b_Third-person_trackin.mp4}" type="video/mp4">
+        </video>
+    </div>
+    <div class="bg-overlay"></div>
+</div>
+
 <nav th:fragment="navbar" class="navbar">
-    <a th:href="@{/}" class="brand"> Košnica</a>
-    <div>
-        <span th:if="${loggedIn}">
-            <a th:href="@{/dashboard}">Početna</a>
-            <a th:href="@{/files}">Moje ćelije</a>
-            <a th:href="@{/billing}">Naplata</a>
-            <a th:href="@{/usage}">Potrošnja</a>
-            <form th:action="@{/logout}" method="post" class="inline">
-                <button type="submit">Odjava</button>
-            </form>
-        </span>
-        <span th:unless="${loggedIn}">
-            <a th:href="@{/login}">Prijava</a>
-            <a th:href="@{/register}">Registracija</a>
-        </span>
+    <div class="navbar-inner">
+        <a th:href="@{/}" class="brand">
+            <img th:src="@{/icons/honeycomb.svg}" alt="" class="brand-icon">
+            <span>Košnica</span>
+        </a>
+        <div class="nav-links">
+            <th:block th:if="${loggedIn}">
+                <a th:href="@{/dashboard}">Početna</a>
+                <a th:href="@{/files}">Moje ćelije</a>
+                <a th:href="@{/billing}">Naplata</a>
+                <a th:href="@{/usage}">Potrošnja</a>
+                <a th:href="@{/profile}">Profil</a>
+                <form th:action="@{/logout}" method="post" class="inline">
+                    <button type="submit">Odjava</button>
+                </form>
+            </th:block>
+            <th:block th:unless="${loggedIn}">
+                <a th:href="@{/login}">Prijava</a>
+                <a th:href="@{/register}">Registracija</a>
+            </th:block>
+        </div>
     </div>
 </nav>
+
+<footer th:fragment="footer" class="footer">
+    Košnica — Sigurno čuvanje fajlova uz naplatu po potrošnji (Stripe Billing)
+</footer>
+<script>
+    document.querySelectorAll('.nav-links a').forEach(function (link) {
+        if (link.getAttribute('href') === window.location.pathname) {
+            link.classList.add('active');
+        }
+    });
+</script>
 </body>
 </html>

@@ -2,26 +2,39 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments :: head('Moje ćelije')}"></head>
 <body>
+<div th:replace="~{fragments :: bg-video}"></div>
 <nav th:replace="~{fragments :: navbar}"></nav>
 <main class="container">
-    <h1>Moje ćelije </h1>
+    <div class="page-header">
+        <h1>Moje ćelije</h1>
+        <p class="subtitle">Pregled, upload i upravljanje vašim sačuvanim fajlovima.</p>
+    </div>
 
     <div class="success" th:if="${message}" th:text="${message}"></div>
     <div class="error" th:if="${error}" th:text="${error}"></div>
 
     <div class="card">
-        <h3>Donesi novi med (Upload)</h3>
+        <div class="card-title-row">
+            <span class="icon-badge">
+                <img th:src="@{/icons/upload.svg}" alt="" class="icon">
+            </span>
+            <h3>Donesi novi med</h3>
+        </div>
+        <p class="meta-hint">Upload novog fajla u vašu košnicu (maksimalno 10 MB po fajlu).</p>
+
         <form th:action="@{/files/upload(_csrf=${_csrf.token})}" method="post" enctype="multipart/form-data">
-            <input type="file" name="file" required>
-            <button type="submit">Donesi med</button>
+            <div class="upload-row">
+                <input type="file" name="file" required>
+                <button type="submit" class="btn-accent">Donesi med (Upload)</button>
+            </div>
         </form>
     </div>
 
-    <div th:if="${!files.isEmpty()}">
+    <div class="table-wrap" th:if="${!files.isEmpty()}">
         <table>
             <thead>
             <tr>
-                <th>Naziv</th>
+                <th>Naziv fajla</th>
                 <th>Veličina</th>
                 <th>Datum uploada</th>
                 <th>Akcije</th>
@@ -33,9 +46,9 @@
                 <td th:text="${#numbers.formatDecimal(f.sizeBytes / 1048576.0, 1, 2)} + ' MB'"></td>
                 <td th:text="${#temporals.format(f.uploadedAt, 'dd.MM.yyyy HH:mm')}"></td>
                 <td class="actions">
-                    <a th:href="@{/files/{id}/download(id=${f.id})}" class="btn" style="padding: 6px 12px; font-size: 0.85rem;">Preuzmi</a>
+                    <a th:href="@{/files/{id}/download(id=${f.id})}" class="btn btn-secondary">Preuzmi</a>
                     <form th:action="@{/files/{id}/delete(id=${f.id})}" method="post" class="inline">
-                        <button type="submit" class="btn btn-danger" style="padding: 6px 12px; font-size: 0.85rem;">Obriši</button>
+                        <button type="submit" class="btn btn-danger">Obriši</button>
                     </form>
                 </td>
             </tr>
@@ -44,8 +57,9 @@
     </div>
 
     <div class="card" th:if="${files.isEmpty()}">
-        <p>Košnica je prazna. Donesi prvi med!</p>
+        <p>Košnica je trenutno prazna. Donesite prvi med (uploadujte fajl iznad).</p>
     </div>
 </main>
+<footer th:replace="~{fragments :: footer}"></footer>
 </body>
 </html>

@@ -2,25 +2,76 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments :: head('Početna')}"></head>
 <body>
+<div th:replace="~{fragments :: bg-video}"></div>
 <nav th:replace="~{fragments :: navbar}"></nav>
 <main class="container">
     <div class="card card-hero">
-        <h1>Zdravo, <span th:text="${user.fullName}">pčelaru</span> </h1>
-        <p>Dobro došli u svoj kontrolni centar Košnice.</p>
+        <h1>Zdravo, <span th:text="${user.fullName}">pčelaru</span></h1>
+        <p class="subtitle">Dobro došli u kontrolni centar vaše Košnice. Odaberite sekciju ispod za rad sa fajlovima, pretplatom ili potrošnjom.</p>
     </div>
 
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
-        <div class="card">
-            <h3>Moje ćelije 🍯</h3>
-            <p>Pregledaj, spremaj ili briši fajlove.</p>
-            <a th:href="@{/files}" class="btn">Otvorite ćelije</a>
+    <div class="grid-3">
+        <div class="card card-hover">
+            <div>
+                <div class="card-title-row">
+                    <span class="icon-badge">
+                        <img th:src="@{/icons/file-text.svg}" alt="" class="icon">
+                    </span>
+                    <h3>Moje ćelije</h3>
+                </div>
+                <p class="meta-hint">Upravljanje fajlovima (upload, preuzimanje, brisanje)</p>
+                <p>Trenutno sačuvanih fajlova: <b th:text="${fileCount}">0</b></p>
+            </div>
+            <div>
+                <a th:href="@{/files}" class="btn btn-accent">Otvori ćelije</a>
+            </div>
         </div>
-        <div class="card">
-            <h3>Pretplata 💳</h3>
-            <p>Upravljaj svojim probnim letom i pretplatom.</p>
-            <a th:href="@{/billing}" class="btn btn-secondary">Pregled naplate</a>
+
+        <div class="card card-hover">
+            <div>
+                <div class="card-title-row">
+                    <span class="icon-badge">
+                        <img th:src="@{/icons/credit-card.svg}" alt="" class="icon">
+                    </span>
+                    <h3>Naplata</h3>
+                </div>
+                <p class="meta-hint">Probni let i status Stripe pretplate</p>
+                <p th:if="${subscription == null}">Status: <span class="badge badge-muted">Nije aktivirana</span></p>
+                <p th:if="${subscription != null and subscription.status == 'trialing'}">
+                    Status: <span class="badge badge-trial" th:text="'Probni let (' + ${daysLeft} + ' d)'">Probni let</span>
+                </p>
+                <p th:if="${subscription != null and subscription.status == 'active'}">
+                    Status: <span class="badge badge-active">Aktivna</span>
+                </p>
+                <p th:if="${subscription != null and subscription.status != 'trialing' and subscription.status != 'active'}">
+                    Status: <span class="badge badge-warn" th:text="${subscription.status}">Status</span>
+                </p>
+            </div>
+            <div>
+                <a th:href="@{/billing}" class="btn btn-secondary">Pregled naplate</a>
+            </div>
+        </div>
+
+        <div class="card card-hover">
+            <div>
+                <div class="card-title-row">
+                    <span class="icon-badge">
+                        <img th:src="@{/icons/bar-chart-2.svg}" alt="" class="icon">
+                    </span>
+                    <h3>Potrošnja</h3>
+                </div>
+                <p class="meta-hint">Ukupno preneseni MB i procjena troška</p>
+                <p>
+                    Preneseno: <b th:text="${totalMb} + ' MB'">0 MB</b>
+                    (<span th:text="${#numbers.formatDecimal(estimatedPrice, 1, 2)} + ' EUR'">0.00 EUR</span>)
+                </p>
+            </div>
+            <div>
+                <a th:href="@{/usage}" class="btn btn-secondary">Pregled potrošnje</a>
+            </div>
         </div>
     </div>
 </main>
+<footer th:replace="~{fragments :: footer}"></footer>
 </body>
 </html>

@@ -2,13 +2,16 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments :: head('Naplata')}"></head>
 <body>
+<div th:replace="~{fragments :: bg-video}"></div>
 <nav th:replace="~{fragments :: navbar}"></nav>
 <main class="container">
-    <h1>Naplata 💳</h1>
-
+    <div class="page-header">
+        <h1>Naplata</h1>
+        <p class="subtitle">Upravljanje probnim letom (14 dana besplatnog probnog perioda) i Stripe pretplatom.</p>
+    </div>
 
     <div th:if="${param.success}" class="success">
-        <p>Uspješno ste započeli probni let! Uskoro će vaš status biti ažuriran.</p>
+        <p>Uspješno ste započeli probni let! Status vaše pretplate je ažuriran.</p>
     </div>
     <div th:if="${param.canceled}" class="error">
         <p>Prekinuli ste proces na Stripe Checkout-u.</p>
@@ -17,41 +20,115 @@
         <p>Trenutno nije moguće povezati se sa Stripeom. Pokušajte ponovo kasnije.</p>
     </div>
 
+    <div class="grid-2">
+        <div class="card card-hero" th:if="${subscription == null}">
+            <div>
+                <div class="card-title-row">
+                    <span class="icon-badge">
+                        <img th:src="@{/icons/credit-card.svg}" alt="" class="icon">
+                    </span>
+                    <h3>Probni let (14 dana besplatno)</h3>
+                </div>
+                <p class="meta-hint">Aktivacija probnog perioda putem Stripe Checkout-a</p>
+                <p>Započnite besplatni probni period od 14 dana i spremajte svoje fajlove u košnicu bez naplate tokom probnog leta.</p>
 
-    <div class="card card-hero" th:if="${subscription == null}">
-        <h3>Probni let (14 dana besplatno) 🐝</h3>
-        <p>Započni besplatni probni period od 14 dana i spremaj svoj med u košnicu bez ograničenja.</p>
+                <div th:unless="${hasAccess}" class="access-pill access-pill-stop">
+                    <span class="dot dot-stop"></span>
+                    <span>Upload fajlova je trenutno zaustavljen</span>
+                </div>
+            </div>
 
-        <form th:action="@{/billing/start-trial}" method="post">
-            <button type="submit">Počni probni let</button>
-        </form>
-        <form th:action="@{/usage/portal}" method="post">
-            <button type="submit">Upravljaj pretplatom</button>
-        </form>
-    </div>
+            <form th:action="@{/billing/start-trial}" method="post">
+                <button type="submit" class="btn-accent">Počni probni let</button>
+            </form>
+        </div>
 
+        <div class="card" th:if="${subscription != null}" th:switch="${subscription.status}">
+            <div>
+                <div class="card-title-row">
+                    <span class="icon-badge">
+                        <img th:src="@{/icons/credit-card.svg}" alt="" class="icon">
+                    </span>
+                    <h3>Status vaše pretplate</h3>
+                </div>
+                <p class="meta-hint">Podaci sinhronizovani sa Stripe Billing sistemom</p>
 
-    <div class="card" th:if="${subscription != null}" th:switch="${subscription.status}">
-        <p th:case="'trialing'">Status: <b>Probni let 🐝</b>. Preostalo dana: <b th:text="${daysLeft}">14</b>.<br>
-            Probni let ističe: <span th:text="${#temporals.format(subscription.trialEnd, 'dd.MM.yyyy')}"></span>.</p>
+                <div th:case="'trialing'" style="margin-top: 14px;">
+                    <p>Trenutni status: <span class="badge badge-trial">Probni let (Probni period)</span></p>
+                    <p>Preostalo dana: <b th:text="${daysLeft}">14</b>. Probni let ističe: <b th:text="${#temporals.format(subscription.trialEnd, 'dd.MM.yyyy')}"></b>.</p>
+                </div>
 
-        <p th:case="'active'">Status: <b>Aktivna pretplata 💳</b>.<br>
-            Trenutni period traje do: <span th:text="${#temporals.format(subscription.currentPeriodEnd, 'dd.MM.yyyy')}"></span>.</p>
+                <div th:case="'active'" style="margin-top: 14px;">
+                    <p>Trenutni status: <span class="badge badge-active">Aktivna pretplata</span></p>
+                    <p>Trenutni obračunski period traje do: <b th:text="${#temporals.format(subscription.currentPeriodEnd, 'dd.MM.yyyy')}"></b>.</p>
+                </div>
 
-        <p th:case="'past_due'">Status: <b>Plaćanje kasni ⚠️</b>. Upload je zaustavljen dok se ne plati.</p>
+                <div th:case="'past_due'" style="margin-top: 14px;">
+                    <p>Trenutni status: <span class="badge badge-warn">Plaćanje kasni</span></p>
+                    <p>Upload fajlova je zaustavljen dok se ne podmiri dospjeli račun.</p>
+                </div>
 
-        <p th:case="'canceled'">Status: <b>Pretplata je otkazana ❌</b>.</p>
+                <div th:case="'canceled'" style="margin-top: 14px;">
+                    <p>Trenutni status: <span class="badge badge-muted">Pretplata je otkazana</span></p>
+                    <p>Pretplata više nije aktivna.</p>
+                </div>
 
-        <p th:case="*">Status: <b th:text="${subscription.status}">nepoznat</b></p>
-    </div>
+                <div th:case="*" style="margin-top: 14px;">
+                    <p>Trenutni status: <span class="badge badge-muted" th:text="${subscription.status}">nepoznat</span></p>
+                </div>
 
+                <div th:if="${hasAccess}" class="access-pill access-pill-ok">
+                    <span class="dot dot-ok"></span>
+                    <span>Upload fajlova je omogućen</span>
+                </div>
+                <div th:unless="${hasAccess}" class="access-pill access-pill-stop">
+                    <span class="dot dot-stop"></span>
+                    <span>Upload fajlova je zaustavljen</span>
+                </div>
+            </div>
 
-    <div th:if="${hasAccess}" class="success">
-        Upload je omogućen.
-    </div>
-    <div th:unless="${hasAccess}" class="error">
-        Upload je trenutno zaustavljen.
+            <form th:action="@{/usage/portal}" method="post">
+                <button type="submit" class="btn-secondary">Upravljaj pretplatom (Stripe portal)</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <div>
+                <div class="card-title-row">
+                    <span class="icon-badge">
+                        <img th:src="@{/icons/bar-chart-2.svg}" alt="" class="icon">
+                    </span>
+                    <h3>Plan i obračun</h3>
+                </div>
+                <p class="meta-hint">Transparentna naplata po stvarnoj potrošnji</p>
+
+                <div class="hero-facts" style="margin-top: 16px;">
+                    <div class="fact-row">
+                        <span>Probni period</span>
+                        <strong>14 dana besplatno</strong>
+                    </div>
+                    <div class="fact-row">
+                        <span>Jedinična cijena</span>
+                        <strong>0,02 EUR / MB</strong>
+                    </div>
+                    <div class="fact-row">
+                        <span>Način obračuna</span>
+                        <strong>Po uploadu (zaokruženo naviše)</strong>
+                    </div>
+                    <div class="fact-row">
+                        <span>Maks. veličina fajla</span>
+                        <strong>10 MB</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <a th:href="@{/usage}" class="btn btn-secondary">Pregled potrošnje</a>
+                <a th:href="@{/files}" class="btn">Moje ćelije (Fajlovi)</a>
+            </div>
+        </div>
     </div>
 </main>
+<footer th:replace="~{fragments :: footer}"></footer>
 </body>
 </html>
